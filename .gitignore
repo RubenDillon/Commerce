@@ -1,0 +1,16 @@
+# macOS
+.DS_Store
+.AppleDouble
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+
+# Maven / Middleware
+middleware/target/
+
+# Editor
+.vscode/
+.idea/
+*.swp
