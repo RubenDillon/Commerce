@@ -1,6 +1,6 @@
 # Guía de Despliegue — E-Commerce Three-Tier
 
-Guía única y ordenada para instalar la aplicación completa desde cero.  
+Guía única y ordenada para instalar la aplicación completa desde cero.
 Repo: **https://github.com/RubenDillon/Commerce**
 
 ---
@@ -10,10 +10,29 @@ Repo: **https://github.com/RubenDillon/Commerce**
 ```
 Frontend (React+TS)      Middleware (Quarkus)      Backend (MySQL)
 10.241.128.139:80   ←→  10.241.128.140:8080   ←→  10.241.128.141:3306
-RHEL 9                  RHEL 9                     RHEL 9
+RHEL 9 + Instana         RHEL 9 + Instana           RHEL 9 + Instana
 ```
 
 **Orden de instalación obligatorio**: Backend → Middleware → Frontend
+
+---
+
+## Prerrequisito: Agent Key de Instana
+
+Antes de ejecutar cualquier script de instalación, obtené tu **Agent Key** de la consola Instana:
+
+> **Instana UI** → Settings → Agents → Install Agent → copiar el campo `Agent Key`
+
+Exportala como variable de entorno en cada VM antes de correr el script correspondiente:
+
+```bash
+export INSTANA_AGENT_KEY="tu-agent-key-aquí"
+export INSTANA_BACKEND_HOST="ingress-red-saas.instana.io"   # SaaS, o tu endpoint on-prem
+export INSTANA_BACKEND_PORT="443"
+```
+
+Si no exportás `INSTANA_AGENT_KEY`, los scripts igualmente instalarán la aplicación pero saltearán
+la instalación del agente Instana mostrando una advertencia.
 
 ---
 
@@ -265,31 +284,41 @@ curl http://localhost/api/paises
 ## Resumen rápido (todos los pasos)
 
 ```bash
+# ── EXPORTAR INSTANA AGENT KEY (hacer en cada SSH session antes de instalar) ──
+export INSTANA_AGENT_KEY="tu-agent-key-aquí"
+export INSTANA_BACKEND_HOST="ingress-red-saas.instana.io"
+export INSTANA_BACKEND_PORT="443"
+
 # ── BACKEND (10.241.128.141) ──────────────────────────────────────
 ssh root@10.241.128.141
+export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/backend/install && chmod +x *.sh
-./01-install-mysql.sh
+./01-install-mysql.sh   # instala MySQL + agente Instana con sensor MySQL
 ./02-secure-mysql.sh
 ./03-create-database.sh   # ingresar IP del middleware: 10.241.128.140
 ./04-setup-complete.sh
+# Actualizar contraseña del usuario ecommerce_readonly en la config de Instana:
+# vi /opt/instana/agent/etc/instana/configuration.yaml
 cd /opt/Commerce/backend/backup && chmod +x *.sh && ./setup-backup.sh
 
 # ── MIDDLEWARE (10.241.128.140) ───────────────────────────────────
 ssh root@10.241.128.140
+export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/middleware/scripts && chmod +x *.sh
-./install-middleware.sh
-./deploy-middleware.sh
+./install-middleware.sh   # instala JDK + Maven + agente Instana con sensor JVM
+./deploy-middleware.sh    # compila Quarkus + inicia servicio con -javaagent Instana
 
 # ── FRONTEND (10.241.128.139) ─────────────────────────────────────
 ssh root@10.241.128.139
+export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/frontend && chmod +x deploy-rhel9.sh
-./deploy-rhel9.sh
+./deploy-rhel9.sh   # instala Node + Nginx + agente Instana con sensor Nginx
 ```
 
 ---
@@ -389,6 +418,46 @@ cp -r dist/* /var/www/ecommerce/
 
 ---
 
-*Proyecto*: E-Commerce Three-Tier — v1.0.0  
-*Repo*: https://github.com/RubenDillon/Commerce  
+## Observabilidad con Instana
+
+Una vez que los tres nodos están corriendo con el agente Instana, podés ver en la consola Instana:
+
+| Vista | Qué muestra |
+|---|---|
+| **Infrastructure Map** | Los tres hosts con sus tags (`ecommerce/backend/mysql`, etc.) |
+| **Services** | `ecommerce-middleware` con latencia, errores y throughput |
+| **Traces** | Trazas distribuidas: Browser → Nginx → Quarkus → MySQL |
+| **Metrics** | JVM heap/GC, Nginx connections/requests, MySQL queries/connections |
+| **Events** | Alertas automáticas ante anomalías (latencia, errores, saturación) |
+
+### Copiar configuraciones Instana manualmente
+
+Si necesitás actualizar la configuración de los sensores sin re-ejecutar los scripts:
+
+```bash
+# Desde el nodo donde está el repositorio clonado
+scp /opt/Commerce/instana/agent-backend.yaml  root@10.241.128.141:/opt/instana/agent/etc/instana/configuration.yaml
+scp /opt/Commerce/instana/agent-middleware.yaml root@10.241.128.140:/opt/instana/agent/etc/instana/configuration.yaml
+scp /opt/Commerce/instana/agent-frontend.yaml  root@10.241.128.139:/opt/instana/agent/etc/instana/configuration.yaml
+
+# Reiniciar el agente en cada nodo para aplicar los cambios
+ssh root@10.241.128.141 systemctl restart instana-agent
+ssh root@10.241.128.140 systemctl restart instana-agent
+ssh root@10.241.128.139 systemctl restart instana-agent
+```
+
+### Verificar que los agentes están reportando
+
+```bash
+# En cada nodo:
+systemctl status instana-agent
+journalctl -u instana-agent -n 30 --no-pager
+# Buscar en los logs: "Sending data to Instana backend" o "Agent connected"
+```
+
+---
+
+*Proyecto*: E-Commerce Three-Tier — v1.1.0
+*Repo*: https://github.com/RubenDillon/Commerce
 *OS*: Red Hat Enterprise Linux 9
+*Observabilidad*: Instana (host agent + sensores MySQL, JVM/Quarkus, Nginx + trazas OTLP)

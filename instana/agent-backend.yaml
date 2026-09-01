@@ -1,0 +1,35 @@
+# ============================================================================
+# Instana agent configuration — Backend tier (MySQL)
+# Host: 10.241.128.141
+# Destino: /opt/instana/agent/etc/instana/configuration.yaml
+# ============================================================================
+
+# MySQL sensor
+# El usuario ecommerce_readonly solo necesita SELECT sobre ecommerce.
+# Completar 'password' con la contraseña elegida durante ./03-create-database.sh
+com.instana.plugin.mysql:
+  user: 'ecommerce_readonly'
+  password: 'REPLACE_WITH_READONLY_PASSWORD'
+  host: 'localhost'
+  port: 3306
+  databases:
+    - ecommerce
+
+# Host tags — aparecen en el mapa de infraestructura de Instana
+com.instana.plugin.host:
+  tags:
+    - ecommerce
+    - backend
+    - mysql
+    - rhel9
+
+# Activar recolección de métricas de hardware del host
+com.instana.plugin.generic.hardware:
+  enabled: true
+
+# Recolectar logs de MySQL (slow query log)
+com.instana.plugin.logfile:
+  path: '/var/log/mysql'
+  filters:
+    - type: 'include'
+      pattern: '*.log'

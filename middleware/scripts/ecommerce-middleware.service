@@ -11,7 +11,19 @@ WorkingDirectory=/opt/ecommerce-middleware
 
 # Java and application settings
 Environment="JAVA_HOME=/usr/lib/jvm/java-17-openjdk"
-Environment="JAVA_OPTS=-Xms512m -Xmx2048m -XX:+UseG1GC"
+
+# ── Instana Java agent ──────────────────────────────────────────────────────
+# The Instana host agent must be running on this host before starting this
+# service. The agent JAR is downloaded by install-middleware.sh and placed
+# at /opt/instana/agent/bin/instana-agent.jar.
+# The -Dinstana.* properties identify this JVM process in the Instana UI.
+Environment="INSTANA_AGENT_JAR=/opt/instana/agent/bin/instana-agent.jar"
+Environment="JAVA_OPTS=-Xms512m -Xmx2048m -XX:+UseG1GC \
+  -javaagent:${INSTANA_AGENT_JAR} \
+  -Dinstana.agent.host=localhost \
+  -Dinstana.agent.port=42699 \
+  -Dinstana.service.name=ecommerce-middleware"
+# ────────────────────────────────────────────────────────────────────────────
 
 # Quarkus configuration
 Environment="QUARKUS_HTTP_HOST=0.0.0.0"

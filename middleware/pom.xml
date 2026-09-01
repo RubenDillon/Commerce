@@ -22,6 +22,8 @@
         <quarkus.platform.version>3.8.1</quarkus.platform.version>
         <skipITs>true</skipITs>
         <surefire-plugin.version>3.0.0</surefire-plugin.version>
+        <!-- Instana / OpenTelemetry -->
+        <opentelemetry.version>1.36.0</opentelemetry.version>
     </properties>
 
     <dependencyManagement>
@@ -89,6 +91,12 @@
         <dependency>
             <groupId>io.quarkus</groupId>
             <artifactId>quarkus-logging-json</artifactId>
+        </dependency>
+
+        <!-- OpenTelemetry — traces collected by Instana agent (OTLP) -->
+        <dependency>
+            <groupId>io.quarkus</groupId>
+            <artifactId>quarkus-opentelemetry</artifactId>
         </dependency>
 
         <!-- Testing -->

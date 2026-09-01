@@ -1,0 +1,40 @@
+# ============================================================================
+# Instana agent configuration — Frontend tier (Nginx)
+# Host: 10.241.128.139
+# Destino: /opt/instana/agent/etc/instana/configuration.yaml
+# ============================================================================
+
+# Nginx sensor
+# El bloque stub_status en el archivo de configuración de Nginx del servidor
+# expone las métricas en http://127.0.0.1:8880/nginx_status (solo localhost).
+com.instana.plugin.nginx:
+  status_url: 'http://127.0.0.1:8880/nginx_status'
+  log_path: '/var/log/nginx'
+
+# Verificar que el frontend responde correctamente
+com.instana.plugin.httpcheck:
+  checks:
+    - url: 'http://localhost/index.html'
+      expected_status: 200
+    - url: 'http://localhost/api/paises'
+      expected_status: 200
+
+# Host tags — aparecen en el mapa de infraestructura de Instana
+com.instana.plugin.host:
+  tags:
+    - ecommerce
+    - frontend
+    - nginx
+    - react
+    - rhel9
+
+# Hardware del host
+com.instana.plugin.generic.hardware:
+  enabled: true
+
+# Logs de Nginx
+com.instana.plugin.logfile:
+  path: '/var/log/nginx'
+  filters:
+    - type: 'include'
+      pattern: '*.log'

@@ -5,9 +5,16 @@
 # ============================================================================
 # Este script instala y configura el frontend en Red Hat Enterprise Linux 9
 # Servidor: 10.241.128.139
+# Incluye instalación del agente Instana para observabilidad.
 # ============================================================================
 
 set -e
+
+# ── Instana configuration ──────────────────────────────────────────────────
+INSTANA_AGENT_KEY="${INSTANA_AGENT_KEY:-REPLACE_WITH_YOUR_AGENT_KEY}"
+INSTANA_BACKEND_HOST="${INSTANA_BACKEND_HOST:-ingress-red-saas.instana.io}"
+INSTANA_BACKEND_PORT="${INSTANA_BACKEND_PORT:-443}"
+# ──────────────────────────────────────────────────────────────────────────
 
 echo "============================================"
 echo "🚀 Deployment Frontend E-Commerce en RHEL 9"
@@ -183,6 +190,21 @@ server {
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-XSS-Protection "1; mode=block" always;
 }
+
+# ── Instana: Nginx stub_status endpoint (localhost only) ─────────────────
+server {
+    listen 127.0.0.1:8880;
+    server_name localhost;
+
+    # Instana Nginx sensor reads this endpoint to collect metrics
+    location /nginx_status {
+        stub_status on;
+        access_log off;
+        allow 127.0.0.1;
+        deny all;
+    }
+}
+# ──────────────────────────────────────────────────────────────────────────
 EOF
 
 # Verificar configuración de Nginx
@@ -239,6 +261,58 @@ else
     exit 1
 fi
 
+# ============================================================================
+# 12. INSTALAR AGENTE INSTANA
+# ============================================================================
+echo "📡 Instalando agente Instana..."
+
+if [ "$INSTANA_AGENT_KEY" = "REPLACE_WITH_YOUR_AGENT_KEY" ]; then
+  echo "⚠  INSTANA_AGENT_KEY no configurada — omitiendo instalación del agente."
+  echo "   Exporte INSTANA_AGENT_KEY=<clave> y re-ejecute para instalar el agente."
+else
+  cat > /etc/yum.repos.d/instana-agent.repo << 'REPOEOF'
+[instana-agent]
+name=Instana Agent
+baseurl=https://packages.instana.io/agent/rpm/generic/x86_64/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.instana.io/Instana.gpg
+REPOEOF
+
+  dnf install -y instana-agent-dynamic || {
+    echo "  Instalación RPM falló — usando instalador web..."
+    curl -o /tmp/instana-setup.sh \
+      "https://setup.instana.io/agent?accept=true&type=dynamic&key=${INSTANA_AGENT_KEY}&host=${INSTANA_BACKEND_HOST}&port=${INSTANA_BACKEND_PORT}&zone=ecommerce-frontend" \
+      && bash /tmp/instana-setup.sh
+  }
+
+  # Configurar el sensor Nginx de Instana
+  mkdir -p /opt/instana/agent/etc/instana
+  cat > /opt/instana/agent/etc/instana/configuration.yaml << 'CONFIGEOF'
+# Instana agent configuration — frontend (Nginx) tier
+com.instana.plugin.nginx:
+  status_url: 'http://127.0.0.1:8880/nginx_status'
+  log_path: '/var/log/nginx'
+
+com.instana.plugin.host:
+  tags:
+    - ecommerce
+    - frontend
+    - nginx
+CONFIGEOF
+
+  systemctl enable instana-agent
+  systemctl start  instana-agent
+
+  if systemctl is-active --quiet instana-agent; then
+    echo "✅ Agente Instana instalado y corriendo"
+  else
+    echo "❌ Agente Instana no inició — revisar: journalctl -u instana-agent -n 50"
+  fi
+fi
+echo ""
+
 echo ""
 echo "============================================"
 echo "✅ DEPLOYMENT COMPLETADO EXITOSAMENTE"
@@ -260,6 +334,11 @@ echo ""
 echo "📝 Logs:"
 echo "- Access: /var/log/nginx/ecommerce-access.log"
 echo "- Error: /var/log/nginx/ecommerce-error.log"
+echo ""
+echo "📡 Observabilidad (Instana):"
+echo "- Estado agente : systemctl status instana-agent"
+echo "- Logs agente   : journalctl -u instana-agent -f"
+echo "- Config Nginx  : /opt/instana/agent/etc/instana/configuration.yaml"
 echo ""
 echo "🔧 Comandos útiles:"
 echo "- Ver logs: tail -f /var/log/nginx/ecommerce-access.log"

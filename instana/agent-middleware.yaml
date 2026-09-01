@@ -1,0 +1,51 @@
+# ============================================================================
+# Instana agent configuration — Middleware tier (Quarkus / JVM)
+# Host: 10.241.128.140
+# Destino: /opt/instana/agent/etc/instana/configuration.yaml
+# ============================================================================
+
+# JVM / Java trace sensor
+# Instana auto-detecta el proceso JVM gracias al -javaagent del servicio systemd.
+# Las líneas siguientes activan el receptor OTLP para que Quarkus (OpenTelemetry)
+# pueda enviar sus trazas al agente local.
+com.instana.plugin.javatrace:
+  instrumentation:
+    enabled: true
+    opentelemetry:
+      enabled: true
+      grpc:
+        enabled: true
+        host: 'localhost'
+        port: 4317
+
+# Quarkus / MicroProfile metrics — Prometheus scrape
+# El agente puede recolectar el endpoint /metrics de Quarkus directamente.
+com.instana.plugin.prometheus:
+  poll_rate: 60
+  custom_poll_rate: 60
+  endpoints:
+    - url: 'http://localhost:8080/metrics'
+      metric_name_include_regex: '.*'
+
+# Health endpoint — Instana verifica el estado de la aplicación
+com.instana.plugin.httpcheck:
+  checks:
+    - url: 'http://localhost:8080/health/ready'
+      expected_status: 200
+
+# Host tags — aparecen en el mapa de infraestructura de Instana
+com.instana.plugin.host:
+  tags:
+    - ecommerce
+    - middleware
+    - quarkus
+    - java17
+    - rhel9
+
+# Hardware del host
+com.instana.plugin.generic.hardware:
+  enabled: true
+
+# Recolectar logs de la aplicación vía journald
+com.instana.plugin.journald:
+  enabled: true

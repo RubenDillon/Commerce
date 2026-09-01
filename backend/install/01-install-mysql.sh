@@ -2,11 +2,18 @@
 # ============================================================================
 # Script: 01-install-mysql.sh
 # Descripción: Instalación automatizada de MySQL en Red Hat Enterprise Linux 9
-# Versión: 1.0.0
+#              Incluye instalación del agente Instana para observabilidad.
+# Versión: 1.1.0
 # Fecha: 2026-06-25
 # ============================================================================
 
 set -e  # Salir si hay algún error
+
+# ── Instana configuration ──────────────────────────────────────────────────
+INSTANA_AGENT_KEY="${INSTANA_AGENT_KEY:-REPLACE_WITH_YOUR_AGENT_KEY}"
+INSTANA_BACKEND_HOST="${INSTANA_BACKEND_HOST:-ingress-red-saas.instana.io}"
+INSTANA_BACKEND_PORT="${INSTANA_BACKEND_PORT:-443}"
+# ──────────────────────────────────────────────────────────────────────────
 
 echo "============================================================================"
 echo "Instalación de MySQL en Red Hat Enterprise Linux 9"
@@ -101,6 +108,63 @@ mkdir -p /var/backups/mysql/ecommerce_db
 chown mysql:mysql /var/backups/mysql
 chmod 750 /var/backups/mysql
 
+# ── Paso 8: Instalar agente Instana ─────────────────────────────────────────
+echo ""
+echo "Paso 8: Instalando agente Instana..."
+
+if [ "$INSTANA_AGENT_KEY" = "REPLACE_WITH_YOUR_AGENT_KEY" ]; then
+    echo "⚠ INSTANA_AGENT_KEY no configurada — omitiendo instalación del agente."
+    echo "  Exporte INSTANA_AGENT_KEY=<clave> y re-ejecute para instalar el agente."
+else
+    cat > /etc/yum.repos.d/instana-agent.repo << 'REPOEOF'
+[instana-agent]
+name=Instana Agent
+baseurl=https://packages.instana.io/agent/rpm/generic/x86_64/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://packages.instana.io/Instana.gpg
+REPOEOF
+
+    dnf install -y instana-agent-dynamic || {
+        echo "  Instalación RPM falló — usando instalador web..."
+        curl -o /tmp/instana-setup.sh \
+            "https://setup.instana.io/agent?accept=true&type=dynamic&key=${INSTANA_AGENT_KEY}&host=${INSTANA_BACKEND_HOST}&port=${INSTANA_BACKEND_PORT}&zone=ecommerce-backend" \
+            && bash /tmp/instana-setup.sh
+    }
+
+    # Configurar el sensor MySQL de Instana
+    mkdir -p /opt/instana/agent/etc/instana
+    cat > /opt/instana/agent/etc/instana/configuration.yaml << 'CONFIGEOF'
+# Instana agent configuration — backend (MySQL) tier
+com.instana.plugin.mysql:
+  user: 'ecommerce_readonly'
+  password: ''          # completar con la contraseña del usuario ecommerce_readonly
+  host: 'localhost'
+  port: 3306
+  databases:
+    - ecommerce
+
+com.instana.plugin.host:
+  tags:
+    - ecommerce
+    - backend
+    - mysql
+CONFIGEOF
+
+    systemctl enable instana-agent
+    systemctl start  instana-agent
+
+    if systemctl is-active --quiet instana-agent; then
+        echo "✓ Agente Instana instalado y corriendo"
+        echo "  IMPORTANTE: editar /opt/instana/agent/etc/instana/configuration.yaml"
+        echo "  y completar la contraseña del usuario ecommerce_readonly."
+    else
+        echo "ERROR: El agente Instana no inició — revisar: journalctl -u instana-agent -n 50"
+    fi
+fi
+# ────────────────────────────────────────────────────────────────────────────
+
 echo ""
 echo "============================================================================"
 echo "✓ MySQL instalado exitosamente"
@@ -114,6 +178,11 @@ echo ""
 echo "Próximos pasos:"
 echo "  1. Ejecutar: ./02-secure-mysql.sh"
 echo "  2. Ejecutar: ./03-create-database.sh"
+echo ""
+echo "Observabilidad (Instana):"
+echo "  - Estado agente : systemctl status instana-agent"
+echo "  - Logs agente   : journalctl -u instana-agent -f"
+echo "  - Config MySQL  : /opt/instana/agent/etc/instana/configuration.yaml"
 echo ""
 echo "============================================================================"
 
