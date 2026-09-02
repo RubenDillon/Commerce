@@ -1,6 +1,6 @@
 # ============================================================================
 # Instana agent configuration — Frontend tier (Nginx)
-# Host: 10.241.128.139
+# Host: 10.240.0.61
 # Destino: /opt/instana/agent/etc/instana/configuration.yaml
 # ============================================================================
 

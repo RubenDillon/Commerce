@@ -1,6 +1,6 @@
 # ============================================================================
 # Instana agent configuration — Middleware tier (Quarkus / JVM)
-# Host: 10.241.128.140
+# Host: 10.240.0.59
 # Destino: /opt/instana/agent/etc/instana/configuration.yaml
 # ============================================================================
 

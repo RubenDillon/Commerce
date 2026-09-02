@@ -72,7 +72,7 @@ echo "Paso 3: Creando usuarios..."
 
 # Solicitar IP del middleware
 echo ""
-read -p "Ingrese la IP del servidor middleware (ej: 10.241.128.142): " MIDDLEWARE_IP
+read -p "Ingrese la IP del servidor middleware (ej: 10.240.0.59): " MIDDLEWARE_IP
 
 if [ -z "$MIDDLEWARE_IP" ]; then
     echo "ADVERTENCIA: No se especificó IP del middleware"

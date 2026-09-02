@@ -1,4 +1,4 @@
-export const API_BASE_URL = 'http://10.241.128.140:8080/api'
+export const API_BASE_URL = 'http://10.240.0.59:8080/api'
 
 export const ROUTES = {
   HOME: '/',

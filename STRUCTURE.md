@@ -106,19 +106,19 @@ Commerce/
 
 ### Backend (MySQL)
 - **Ubicación**: `backend/`
-- **Servidor**: 10.241.128.141:3306
+- **Servidor**: 10.240.0.60:3306
 - **Archivos**: 31 scripts SQL
 - **Líneas**: ~7,500
 
 ### Middleware (Quarkus)
 - **Ubicación**: `middleware/`
-- **Servidor**: 10.241.128.140:8080
+- **Servidor**: 10.240.0.59:8080
 - **Archivos**: 24 clases Java
 - **Líneas**: ~5,000
 
 ### Frontend (React)
 - **Ubicación**: `frontend/`
-- **Servidor**: 10.241.128.139:80
+- **Servidor**: 10.240.0.61:80
 - **Archivos**: 50+ archivos TS/TSX
 - **Líneas**: ~8,500
 

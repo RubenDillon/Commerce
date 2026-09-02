@@ -6,8 +6,8 @@ Middleware layer for the E-Commerce application built with Quarkus framework. Pr
 
 - **Framework**: Quarkus 3.8.1
 - **Java Version**: OpenJDK 17
-- **Database**: MySQL 8.0+ (Backend: 10.241.128.141)
-- **Server**: Red Hat Enterprise Linux 9 (IP: 10.241.128.140)
+- **Database**: MySQL 8.0+ (Backend: 10.240.0.60)
+- **Server**: Red Hat Enterprise Linux 9 (IP: 10.240.0.59)
 - **Port**: 8080
 
 ## 📋 Prerequisites
@@ -16,7 +16,7 @@ Middleware layer for the E-Commerce application built with Quarkus framework. Pr
 - OpenJDK 17
 - Maven 3.8+
 - MySQL database (configured and running on backend server)
-- Network connectivity to backend server (10.241.128.141:3306)
+- Network connectivity to backend server (10.240.0.60:3306)
 
 ## 🚀 Quick Start
 
@@ -65,7 +65,7 @@ journalctl -u ecommerce-middleware -f
 
 ### Base URL
 ```
-http://10.241.128.140:8080/api
+http://10.240.0.59:8080/api
 ```
 
 ### Countries (Países)
@@ -131,12 +131,12 @@ http://10.241.128.140:8080/api
 ### Swagger UI
 Access interactive API documentation:
 ```
-http://10.241.128.140:8080/swagger-ui
+http://10.240.0.59:8080/swagger-ui
 ```
 
 ### OpenAPI Specification
 ```
-http://10.241.128.140:8080/openapi
+http://10.240.0.59:8080/openapi
 ```
 
 ## 🔍 Monitoring
@@ -165,7 +165,7 @@ Configuration is managed through `src/main/resources/application.properties`:
 
 ```properties
 # Database connection
-quarkus.datasource.jdbc.url=jdbc:mysql://10.241.128.141:3306/ecommerce
+quarkus.datasource.jdbc.url=jdbc:mysql://10.240.0.60:3306/ecommerce
 quarkus.datasource.username=ecommerce_app
 quarkus.datasource.password=EcommerceApp2024!
 
@@ -234,7 +234,7 @@ journalctl -u ecommerce-middleware -n 100
 java -version
 
 # Verify database connectivity
-mysql -h 10.241.128.141 -u ecommerce_app -p ecommerce
+mysql -h 10.240.0.60 -u ecommerce_app -p ecommerce
 ```
 
 ### Connection refused
@@ -252,7 +252,7 @@ ss -tlnp | grep 8080
 ### Database connection issues
 ```bash
 # Test connectivity
-telnet 10.241.128.141 3306
+telnet 10.240.0.60 3306
 
 # Check credentials in application.properties
 # Verify MySQL user permissions on backend

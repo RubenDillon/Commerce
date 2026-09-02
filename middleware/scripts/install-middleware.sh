@@ -18,7 +18,7 @@ NC='\033[0m' # No Color
 MIDDLEWARE_USER="ecommerce"
 MIDDLEWARE_HOME="/opt/ecommerce-middleware"
 MIDDLEWARE_PORT=8080
-BACKEND_IP="10.241.128.141"
+BACKEND_IP="10.240.0.60"
 
 # ── Instana configuration ──────────────────────────────────────────────────
 # INSTANA_AGENT_KEY   : your Instana agent key (mandatory)

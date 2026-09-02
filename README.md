@@ -8,7 +8,7 @@ Sistema completo de comercio electrónico con backend MySQL, middleware Quarkus 
 ┌─────────────────────────────────────────────────────────────┐
 │                      FRONTEND ✅                             │
 │                React + TypeScript                            │
-│              IP: 10.241.128.139:80                          │
+│              IP: 10.240.0.61:80                          │
 │                    RHEL 9 Server                            │
 │         50+ components, Dashboard, Shopping Cart            │
 └────────────────────────┬────────────────────────────────────┘
@@ -17,7 +17,7 @@ Sistema completo de comercio electrónico con backend MySQL, middleware Quarkus 
 ┌─────────────────────────────────────────────────────────────┐
 │                      MIDDLEWARE ✅                           │
 │                   Quarkus REST API                           │
-│              IP: 10.241.128.140:8080                        │
+│              IP: 10.240.0.59:8080                        │
 │                    RHEL 9 Server                            │
 │         24 Java classes, 50+ REST endpoints                 │
 └────────────────────────┬────────────────────────────────────┘
@@ -26,7 +26,7 @@ Sistema completo de comercio electrónico con backend MySQL, middleware Quarkus 
 ┌─────────────────────────────────────────────────────────────┐
 │                       BACKEND ✅                             │
 │                    MySQL Database                            │
-│              IP: 10.241.128.141:3306                        │
+│              IP: 10.240.0.60:3306                        │
 │                    RHEL 9 Server                            │
 │         7 tables, 50 cities, 20 categories, 50 products     │
 └─────────────────────────────────────────────────────────────┘
@@ -95,23 +95,23 @@ Commerce/
 > Ver la **[Guía de Despliegue Completa](./docs/deployment/DEPLOY.md)** para instrucciones detalladas paso a paso.
 
 ```bash
-# ── BACKEND (10.241.128.141) ──────────────────────────────
-ssh root@10.241.128.141
+# ── BACKEND (10.240.0.60) ──────────────────────────────
+ssh root@10.240.0.60
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/backend/install && chmod +x *.sh
 ./01-install-mysql.sh && ./02-secure-mysql.sh
 ./03-create-database.sh && ./04-setup-complete.sh
 
-# ── MIDDLEWARE (10.241.128.140) ────────────────────────────
-ssh root@10.241.128.140
+# ── MIDDLEWARE (10.240.0.59) ────────────────────────────
+ssh root@10.240.0.59
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/middleware/scripts && chmod +x *.sh
 ./install-middleware.sh && ./deploy-middleware.sh
 
-# ── FRONTEND (10.241.128.139) ──────────────────────────────
-ssh root@10.241.128.139
+# ── FRONTEND (10.240.0.61) ──────────────────────────────
+ssh root@10.240.0.61
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/frontend && chmod +x deploy-rhel9.sh
@@ -120,10 +120,10 @@ cd /opt/Commerce/frontend && chmod +x deploy-rhel9.sh
 
 ### Access Application
 
-- **Frontend**: http://10.241.128.139
-- **API**: http://10.241.128.140:8080/api
-- **Swagger**: http://10.241.128.140:8080/swagger-ui
-- **Database**: mysql://10.241.128.141:3306/ecommerce_db
+- **Frontend**: http://10.240.0.61
+- **API**: http://10.240.0.59:8080/api
+- **Swagger**: http://10.240.0.59:8080/swagger-ui
+- **Database**: mysql://10.240.0.60:3306/ecommerce_db
 
 ## ✨ Key Features
 
@@ -173,7 +173,7 @@ cd /opt/Commerce/frontend && chmod +x deploy-rhel9.sh
 
 ### Base URL
 ```
-http://10.241.128.140:8080/api
+http://10.240.0.59:8080/api
 ```
 
 ### Endpoints (50+)

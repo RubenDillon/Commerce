@@ -9,7 +9,7 @@ Repo: **https://github.com/RubenDillon/Commerce**
 
 ```
 Frontend (React+TS)      Middleware (Quarkus)      Backend (MySQL)
-10.241.128.139:80   ←→  10.241.128.140:8080   ←→  10.241.128.141:3306
+10.240.0.61:80   ←→  10.240.0.59:8080   ←→  10.240.0.60:3306
 RHEL 9 + Instana         RHEL 9 + Instana           RHEL 9 + Instana
 ```
 
@@ -47,12 +47,12 @@ la instalación del agente Instana mostrando una advertencia.
 
 ## Parte 1 — Backend (MySQL)
 
-**Servidor**: `10.241.128.141`
+**Servidor**: `10.240.0.60`
 
 ### 1.1 Clonar el repositorio
 
 ```bash
-ssh root@10.241.128.141
+ssh root@10.240.0.60
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/backend/install
@@ -93,12 +93,12 @@ Qué hace:
 - Crea la base de datos `ecommerce_db` (charset utf8mb4)
 - Crea tres usuarios:
   - `ecommerce_admin@localhost` — acceso completo (DDL + DML)
-  - `ecommerce_app@10.241.128.140` — acceso de aplicación (DML + EXECUTE)
+  - `ecommerce_app@10.240.0.59` — acceso de aplicación (DML + EXECUTE)
   - `ecommerce_readonly@%` — solo lectura
-- Configura firewall para permitir conexiones desde el Middleware (10.241.128.140)
+- Configura firewall para permitir conexiones desde el Middleware (10.240.0.59)
 - Guarda credenciales en `/root/.ecommerce_credentials`
 
-> **Importante**: cuando el script pregunte la IP del middleware, ingresar `10.241.128.140`
+> **Importante**: cuando el script pregunte la IP del middleware, ingresar `10.240.0.59`
 
 ### 1.5 Cargar esquema, datos y procedures
 
@@ -153,14 +153,14 @@ Resultado esperado: 7 tablas, 14 procedures, 6 vistas, 5 países, 50 ciudades, 5
 
 ## Parte 2 — Middleware (Quarkus)
 
-**Servidor**: `10.241.128.140`
+**Servidor**: `10.240.0.59`
 
 > El Backend debe estar funcionando antes de este paso.
 
 ### 2.1 Clonar el repositorio
 
 ```bash
-ssh root@10.241.128.140
+ssh root@10.240.0.59
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/middleware/scripts
@@ -214,7 +214,7 @@ journalctl -u ecommerce-middleware -f
 La conexión está definida en `middleware/src/main/resources/application.properties`:
 
 ```
-quarkus.datasource.jdbc.url=jdbc:mysql://10.241.128.141:3306/ecommerce
+quarkus.datasource.jdbc.url=jdbc:mysql://10.240.0.60:3306/ecommerce
 quarkus.datasource.username=ecommerce_app
 quarkus.datasource.password=EcommerceApp2024!
 ```
@@ -225,14 +225,14 @@ Si se cambiaron las contraseñas durante la instalación del backend, actualizar
 
 ## Parte 3 — Frontend (React + TypeScript)
 
-**Servidor**: `10.241.128.139`
+**Servidor**: `10.240.0.61`
 
 > El Middleware debe estar funcionando antes de este paso.
 
 ### 3.1 Clonar el repositorio
 
 ```bash
-ssh root@10.241.128.139
+ssh root@10.240.0.61
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/frontend
@@ -274,10 +274,10 @@ curl http://localhost/api/paises
 
 | Servicio | URL |
 |---|---|
-| Frontend | http://10.241.128.139 |
-| API (Middleware) | http://10.241.128.140:8080/api |
-| Swagger UI | http://10.241.128.140:8080/swagger-ui |
-| Health | http://10.241.128.140:8080/health |
+| Frontend | http://10.240.0.61 |
+| API (Middleware) | http://10.240.0.59:8080/api |
+| Swagger UI | http://10.240.0.59:8080/swagger-ui |
+| Health | http://10.240.0.59:8080/health |
 
 ---
 
@@ -289,22 +289,22 @@ export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 export INSTANA_BACKEND_HOST="ingress-red-saas.instana.io"
 export INSTANA_BACKEND_PORT="443"
 
-# ── BACKEND (10.241.128.141) ──────────────────────────────────────
-ssh root@10.241.128.141
+# ── BACKEND (10.240.0.60) ──────────────────────────────────────
+ssh root@10.240.0.60
 export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
 cd /opt/Commerce/backend/install && chmod +x *.sh
 ./01-install-mysql.sh   # instala MySQL + agente Instana con sensor MySQL
 ./02-secure-mysql.sh
-./03-create-database.sh   # ingresar IP del middleware: 10.241.128.140
+./03-create-database.sh   # ingresar IP del middleware: 10.240.0.59
 ./04-setup-complete.sh
 # Actualizar contraseña del usuario ecommerce_readonly en la config de Instana:
 # vi /opt/instana/agent/etc/instana/configuration.yaml
 cd /opt/Commerce/backend/backup && chmod +x *.sh && ./setup-backup.sh
 
-# ── MIDDLEWARE (10.241.128.140) ───────────────────────────────────
-ssh root@10.241.128.140
+# ── MIDDLEWARE (10.240.0.59) ───────────────────────────────────
+ssh root@10.240.0.59
 export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
@@ -312,8 +312,8 @@ cd /opt/Commerce/middleware/scripts && chmod +x *.sh
 ./install-middleware.sh   # instala JDK + Maven + agente Instana con sensor JVM
 ./deploy-middleware.sh    # compila Quarkus + inicia servicio con -javaagent Instana
 
-# ── FRONTEND (10.241.128.139) ─────────────────────────────────────
-ssh root@10.241.128.139
+# ── FRONTEND (10.240.0.61) ─────────────────────────────────────
+ssh root@10.240.0.61
 export INSTANA_AGENT_KEY="tu-agent-key-aquí"
 dnf install -y git
 git clone https://github.com/RubenDillon/Commerce.git /opt/Commerce
@@ -356,9 +356,9 @@ tail -f /var/log/nginx/ecommerce-access.log
 ### El Middleware no conecta a la BD
 
 ```bash
-# Desde 10.241.128.140, probar conectividad
-telnet 10.241.128.141 3306
-mysql -h 10.241.128.141 -u ecommerce_app -p ecommerce_db
+# Desde 10.240.0.59, probar conectividad
+telnet 10.240.0.60 3306
+mysql -h 10.240.0.60 -u ecommerce_app -p ecommerce_db
 
 # Verificar que el firewall del backend permite la IP del middleware
 firewall-cmd --list-rich-rules
@@ -368,10 +368,10 @@ firewall-cmd --list-rich-rules
 
 ```bash
 # Verificar que el proxy Nginx está funcionando
-curl http://10.241.128.139/api/paises
+curl http://10.240.0.61/api/paises
 
 # Verificar conectividad directa al middleware
-curl http://10.241.128.140:8080/api/paises
+curl http://10.240.0.59:8080/api/paises
 ```
 
 ### El Middleware no inicia
@@ -436,14 +436,14 @@ Si necesitás actualizar la configuración de los sensores sin re-ejecutar los s
 
 ```bash
 # Desde el nodo donde está el repositorio clonado
-scp /opt/Commerce/instana/agent-backend.yaml  root@10.241.128.141:/opt/instana/agent/etc/instana/configuration.yaml
-scp /opt/Commerce/instana/agent-middleware.yaml root@10.241.128.140:/opt/instana/agent/etc/instana/configuration.yaml
-scp /opt/Commerce/instana/agent-frontend.yaml  root@10.241.128.139:/opt/instana/agent/etc/instana/configuration.yaml
+scp /opt/Commerce/instana/agent-backend.yaml  root@10.240.0.60:/opt/instana/agent/etc/instana/configuration.yaml
+scp /opt/Commerce/instana/agent-middleware.yaml root@10.240.0.59:/opt/instana/agent/etc/instana/configuration.yaml
+scp /opt/Commerce/instana/agent-frontend.yaml  root@10.240.0.61:/opt/instana/agent/etc/instana/configuration.yaml
 
 # Reiniciar el agente en cada nodo para aplicar los cambios
-ssh root@10.241.128.141 systemctl restart instana-agent
-ssh root@10.241.128.140 systemctl restart instana-agent
-ssh root@10.241.128.139 systemctl restart instana-agent
+ssh root@10.240.0.60 systemctl restart instana-agent
+ssh root@10.240.0.59 systemctl restart instana-agent
+ssh root@10.240.0.61 systemctl restart instana-agent
 ```
 
 ### Verificar que los agentes están reportando

@@ -4,7 +4,7 @@
 # Script de Deployment para RHEL 9
 # ============================================================================
 # Este script instala y configura el frontend en Red Hat Enterprise Linux 9
-# Servidor: 10.241.128.139
+# Servidor: 10.240.0.61
 # Incluye instalación del agente Instana para observabilidad.
 # ============================================================================
 
@@ -139,7 +139,7 @@ echo "⚙️  Configurando Nginx..."
 cat > /etc/nginx/conf.d/ecommerce.conf << 'EOF'
 server {
     listen 80;
-    server_name 10.241.128.139;
+    server_name 10.240.0.61;
     root /var/www/ecommerce;
     index index.html;
 
@@ -162,7 +162,7 @@ server {
 
     # Proxy para API requests al middleware
     location /api/ {
-        proxy_pass http://10.241.128.140:8080;
+        proxy_pass http://10.240.0.59:8080;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -319,17 +319,17 @@ echo "✅ DEPLOYMENT COMPLETADO EXITOSAMENTE"
 echo "============================================"
 echo ""
 echo "📊 Información del deployment:"
-echo "- Servidor: 10.241.128.139"
+echo "- Servidor: 10.240.0.61"
 echo "- Puerto: 80"
-echo "- URL: http://10.241.128.139"
+echo "- URL: http://10.240.0.61"
 echo "- Directorio web: /var/www/ecommerce"
 echo "- Directorio fuente: /opt/ecommerce-frontend"
 echo "- Usuario: ecommerce-web"
 echo ""
 echo "🔗 Conexiones:"
-echo "- Frontend: http://10.241.128.139"
-echo "- Middleware: http://10.241.128.140:8080"
-echo "- Backend: mysql://10.241.128.141:3306"
+echo "- Frontend: http://10.240.0.61"
+echo "- Middleware: http://10.240.0.59:8080"
+echo "- Backend: mysql://10.240.0.60:3306"
 echo ""
 echo "📝 Logs:"
 echo "- Access: /var/log/nginx/ecommerce-access.log"

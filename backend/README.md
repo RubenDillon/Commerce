@@ -17,7 +17,7 @@ Este directorio contiene todos los scripts SQL y de instalación para el backend
 ## 🚀 Instalación
 
 ```bash
-# En el servidor 10.241.128.141 (RHEL 9)
+# En el servidor 10.240.0.60 (RHEL 9)
 cd backend/install
 chmod +x *.sh
 

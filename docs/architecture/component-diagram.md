@@ -120,7 +120,7 @@ graph TB
 
 #### MySQL Database
 - **Versión**: 8.0+ (última estable)
-- **Servidor**: 10.241.128.141
+- **Servidor**: 10.240.0.60
 - **Puerto**: 3306
 - **Base de Datos**: ecommerce_db
 - **Características**:
@@ -167,7 +167,7 @@ graph TB
 ### 4. Infraestructura
 
 #### Red Hat Enterprise Linux 9
-- **Servidor**: 10.241.128.141
+- **Servidor**: 10.240.0.60
 - **Características**:
   - Sistema operativo empresarial
   - Soporte oficial Red Hat

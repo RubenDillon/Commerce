@@ -2,7 +2,7 @@
 
 ## Información General
 
-**Base URL**: `http://10.241.128.141:8080/api/v1`  
+**Base URL**: `http://10.240.0.59:8080/api/v1`  
 **Protocolo**: HTTP/HTTPS  
 **Formato**: JSON  
 **Autenticación**: JWT Bearer Token  
@@ -755,7 +755,7 @@ El servidor permite CORS para los siguientes orígenes:
 
 ### Crear Cliente
 ```bash
-curl -X POST http://10.241.128.141:8080/api/v1/clientes \
+curl -X POST http://10.240.0.59:8080/api/v1/clientes \
   -H "Content-Type: application/json" \
   -d '{
     "nombre": "Juan Pérez",
@@ -770,12 +770,12 @@ curl -X POST http://10.241.128.141:8080/api/v1/clientes \
 
 ### Obtener Productos
 ```bash
-curl -X GET "http://10.241.128.141:8080/api/v1/productos?disponibles=true&page=1&limit=10"
+curl -X GET "http://10.240.0.59:8080/api/v1/productos?disponibles=true&page=1&limit=10"
 ```
 
 ### Crear Orden (con autenticación)
 ```bash
-curl -X POST http://10.241.128.141:8080/api/v1/ordenes \
+curl -X POST http://10.240.0.59:8080/api/v1/ordenes \
   -H "Content-Type: application/json" \
   -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
   -d '{

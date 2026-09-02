@@ -17,7 +17,7 @@ INSTANA_BACKEND_PORT="${INSTANA_BACKEND_PORT:-443}"
 
 echo "============================================================================"
 echo "Instalación de MySQL en Red Hat Enterprise Linux 9"
-echo "Servidor: 10.241.128.141"
+echo "Servidor: 10.240.0.60"
 echo "============================================================================"
 echo ""
 

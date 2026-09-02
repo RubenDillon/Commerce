@@ -7,9 +7,9 @@ Directorio central con configuraciones del agente Instana para los tres nodos de
 ```
 instana/
 ├── README.md                        # Este archivo
-├── agent-backend.yaml               # Sensor MySQL (nodo backend 10.241.128.141)
-├── agent-middleware.yaml            # Sensores JVM/Quarkus (nodo middleware 10.241.128.140)
-└── agent-frontend.yaml              # Sensor Nginx (nodo frontend 10.241.128.139)
+├── agent-backend.yaml               # Sensor MySQL (nodo backend 10.240.0.60)
+├── agent-middleware.yaml            # Sensores JVM/Quarkus (nodo middleware 10.240.0.59)
+└── agent-frontend.yaml              # Sensor Nginx (nodo frontend 10.240.0.61)
 ```
 
 ## Prerrequisitos
@@ -24,25 +24,25 @@ Copiá el archivo correspondiente a cada nodo:
 
 ```bash
 # Backend (MySQL)
-scp instana/agent-backend.yaml root@10.241.128.141:/opt/instana/agent/etc/instana/configuration.yaml
-ssh root@10.241.128.141 systemctl restart instana-agent
+scp instana/agent-backend.yaml root@10.240.0.60:/opt/instana/agent/etc/instana/configuration.yaml
+ssh root@10.240.0.60 systemctl restart instana-agent
 
 # Middleware (Quarkus / JVM)
-scp instana/agent-middleware.yaml root@10.241.128.140:/opt/instana/agent/etc/instana/configuration.yaml
-ssh root@10.241.128.140 systemctl restart instana-agent
+scp instana/agent-middleware.yaml root@10.240.0.59:/opt/instana/agent/etc/instana/configuration.yaml
+ssh root@10.240.0.59 systemctl restart instana-agent
 
 # Frontend (Nginx)
-scp instana/agent-frontend.yaml root@10.241.128.139:/opt/instana/agent/etc/instana/configuration.yaml
-ssh root@10.241.128.139 systemctl restart instana-agent
+scp instana/agent-frontend.yaml root@10.240.0.61:/opt/instana/agent/etc/instana/configuration.yaml
+ssh root@10.240.0.61 systemctl restart instana-agent
 ```
 
 ## Lo que Instana observa por nodo
 
 | Nodo | IP | Sensores activos |
 |---|---|---|
-| Frontend | 10.241.128.139 | Host, Nginx (conexiones, requests, errores) |
-| Middleware | 10.241.128.140 | Host, JVM (heap, GC, threads), Quarkus REST (trazas OTLP) |
-| Backend | 10.241.128.141 | Host, MySQL (queries, connections, slow queries) |
+| Frontend | 10.240.0.61 | Host, Nginx (conexiones, requests, errores) |
+| Middleware | 10.240.0.59 | Host, JVM (heap, GC, threads), Quarkus REST (trazas OTLP) |
+| Backend | 10.240.0.60 | Host, MySQL (queries, connections, slow queries) |
 
 ## Trazas distribuidas
 

@@ -77,7 +77,7 @@ Sistema de gestión de comercio electrónico con interfaz web moderna construida
 - Red Hat Enterprise Linux 9
 - Node.js 20 LTS
 - Nginx
-- Acceso a middleware en 10.241.128.140:8080
+- Acceso a middleware en 10.240.0.59:8080
 
 ## 🚀 Instalación
 
@@ -100,17 +100,17 @@ npm run dev
 
 ```bash
 # Copiar archivos al servidor
-scp -r Commerce/frontend root@10.241.128.139:/tmp/
+scp -r Commerce/frontend root@10.240.0.61:/tmp/
 
 # Conectar al servidor
-ssh root@10.241.128.139
+ssh root@10.240.0.61
 
 # Ejecutar script de deployment
 cd /tmp/frontend
 chmod +x deploy-rhel9.sh
 ./deploy-rhel9.sh
 
-# La aplicación estará disponible en http://10.241.128.139
+# La aplicación estará disponible en http://10.240.0.61
 ```
 
 ## 💻 Desarrollo
@@ -376,7 +376,7 @@ const imageUrl = `https://source.unsplash.com/400x400/?smartphone`
 
 ### 3. Middleware API
 
-**Base URL**: `http://10.241.128.140:8080/api`
+**Base URL**: `http://10.240.0.59:8080/api`
 
 **Endpoints Disponibles**:
 
@@ -452,7 +452,7 @@ export default defineConfig({
     port: 3000,
     proxy: {
       '/api': {
-        target: 'http://10.241.128.140:8080',
+        target: 'http://10.240.0.59:8080',
         changeOrigin: true,
       },
     },
@@ -466,7 +466,7 @@ En producción, Nginx maneja el proxy:
 
 ```nginx
 location /api/ {
-    proxy_pass http://10.241.128.140:8080;
+    proxy_pass http://10.240.0.59:8080;
     proxy_http_version 1.1;
     proxy_set_header Host $host;
     proxy_set_header X-Real-IP $remote_addr;
@@ -482,14 +482,14 @@ location /api/ {
 **Solución**:
 ```bash
 # Verificar que el middleware está corriendo
-ssh root@10.241.128.140
+ssh root@10.240.0.59
 systemctl status ecommerce-middleware
 
 # Verificar firewall
 firewall-cmd --list-all
 
 # Verificar conectividad
-curl http://10.241.128.140:8080/api/health
+curl http://10.240.0.59:8080/api/health
 ```
 
 ### Error: Images not loading

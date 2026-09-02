@@ -28,7 +28,7 @@ Environment="JAVA_OPTS=-Xms512m -Xmx2048m -XX:+UseG1GC \
 # Quarkus configuration
 Environment="QUARKUS_HTTP_HOST=0.0.0.0"
 Environment="QUARKUS_HTTP_PORT=8080"
-Environment="QUARKUS_DATASOURCE_JDBC_URL=jdbc:mysql://10.241.128.141:3306/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Argentina/Buenos_Aires"
+Environment="QUARKUS_DATASOURCE_JDBC_URL=jdbc:mysql://10.240.0.60:3306/ecommerce?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Argentina/Buenos_Aires"
 Environment="QUARKUS_DATASOURCE_USERNAME=ecommerce_app"
 Environment="QUARKUS_DATASOURCE_PASSWORD=EcommerceApp2024!"
 

@@ -1,6 +1,6 @@
 # ============================================================================
 # Instana agent configuration — Backend tier (MySQL)
-# Host: 10.241.128.141
+# Host: 10.240.0.60
 # Destino: /opt/instana/agent/etc/instana/configuration.yaml
 # ============================================================================
 

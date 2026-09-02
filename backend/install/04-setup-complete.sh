@@ -191,7 +191,7 @@ echo ""
 echo "Próximos pasos:"
 echo "  1. Configurar backup automático: cd ../backup && ./setup-backup.sh"
 echo "  2. Ejecutar pruebas: mysql -u ecommerce_admin -p ecommerce_db < ../testing/test-database.sql"
-echo "  3. Proceder con instalación del Middleware: scp -r middleware/ root@10.241.128.140:/tmp/ && ssh root@10.241.128.140 'cd /tmp/middleware/scripts && chmod +x *.sh && ./install-middleware.sh'"
+echo "  3. Proceder con instalación del Middleware: scp -r middleware/ root@10.240.0.59:/tmp/ && ssh root@10.240.0.59 'cd /tmp/middleware/scripts && chmod +x *.sh && ./install-middleware.sh'"
 echo ""
 echo "============================================================================"
 
